@@ -1,0 +1,941 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Nashville Numbers Wheel — Order Form · JelliPrints</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@500;600&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+
+      :root {
+        --bg: #f4f1ec;
+        --surface: #fffdf9;
+        --surface-2: #ece7dd;
+        --ink: #1d1a16;
+        --ink-soft: #57504a;
+        --line: #d8d0c2;
+        --accent: #e85d1f;
+        --accent-dark: #c44a12;
+        --accent-soft: #fdeee4;
+        --good: #1e7d46;
+        --good-soft: #e3f2e8;
+        --bad: #b3261e;
+        --wheel-face: #26221d;
+        --wheel-ink: #f4f1ec;
+        --shadow: 0 10px 30px rgba(29, 26, 22, 0.10);
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #17140f;
+          --surface: #211d17;
+          --surface-2: #2b261e;
+          --ink: #f2ede4;
+          --ink-soft: #b3aa9c;
+          --line: #403a30;
+          --accent: #ff7a33;
+          --accent-dark: #ff8c52;
+          --accent-soft: #3a2415;
+          --good: #5cc98a;
+          --good-soft: #1d3325;
+          --bad: #ff8a80;
+          --wheel-face: #0f0d0a;
+          --wheel-ink: #f2ede4;
+          --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Public Sans", system-ui, sans-serif;
+        font-size: 16px;
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
+      h1, h2, h3 { font-family: "Archivo", system-ui, sans-serif; line-height: 1.12; margin: 0; }
+      .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+      a { color: var(--accent-dark); }
+
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px 72px; }
+
+      /* ---------- Hero ---------- */
+      .hero {
+        display: grid;
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 40px;
+        align-items: center;
+        padding: 48px 0 40px;
+      }
+      .brandline {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase;
+        color: var(--accent-dark); font-weight: 600; margin: 0 0 14px;
+      }
+      .hero h1 { font-size: clamp(34px, 5.2vw, 54px); font-weight: 800; letter-spacing: -0.01em; }
+      .hero h1 .hl { color: var(--accent); }
+      .hero .lede { font-size: 18px; color: var(--ink-soft); margin: 18px 0 0; max-width: 34em; }
+      .price-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+      .price-chip {
+        background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--radius);
+        padding: 12px 16px; min-width: 150px;
+      }
+      .price-chip .amt { font-family: "Archivo", sans-serif; font-size: 26px; font-weight: 800; }
+      .price-chip .amt small { font-size: 14px; font-weight: 600; color: var(--ink-soft); }
+      .price-chip .lbl { font-size: 13px; color: var(--ink-soft); margin-top: 2px; }
+      .price-chip.hot { border-color: var(--accent); background: var(--accent-soft); }
+      .hero-cta { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        font-family: "Archivo", sans-serif; font-weight: 700; font-size: 16px;
+        border-radius: 10px; border: 0; cursor: pointer; text-decoration: none;
+        padding: 12px 22px; min-height: 48px;
+      }
+      .btn-primary { background: var(--accent); color: #fff; }
+      .btn-primary:hover { background: var(--accent-dark); }
+      .btn-ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
+      .btn-ghost:hover { border-color: var(--ink-soft); }
+      .ship-note { font-size: 14px; color: var(--ink-soft); }
+
+      /* ---------- Wheel demo ---------- */
+      .wheel-card {
+        background: var(--surface); border: 1.5px solid var(--line); border-radius: 20px;
+        box-shadow: var(--shadow); padding: 26px 22px 22px; text-align: center;
+      }
+      .wheel-card h2 { font-size: 19px; font-weight: 700; }
+      .wheel-card p.sub { color: var(--ink-soft); font-size: 14px; margin: 6px 0 0; }
+      .wheel-stage { position: relative; width: min(320px, 82vw); aspect-ratio: 1; margin: 20px auto 6px; }
+      .wheel-disc {
+        position: absolute; inset: 0; border-radius: 50%;
+        background:
+          radial-gradient(circle at 50% 50%, transparent 0 57%, rgba(255,255,255,0.06) 57% 58%, transparent 58%),
+          conic-gradient(from -15deg, #33291f, #26221d 25%, #33291f 50%, #26221d 75%, #33291f);
+        background-color: var(--wheel-face);
+        border: 3px solid #14110d;
+        box-shadow: inset 0 0 0 2px rgba(255,255,255,0.05), 0 14px 28px rgba(0,0,0,0.28);
+      }
+      .wheel-disc::after {
+        content: ""; position: absolute; inset: 12px; border-radius: 50%;
+        border: 1.5px dashed rgba(244, 241, 236, 0.18);
+      }
+      .wheel-hub {
+        position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+        width: 34%; aspect-ratio: 1; border-radius: 50%;
+        background: var(--accent); color: #fff;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.35); z-index: 3; text-align: center; padding: 6px;
+      }
+      .wheel-hub .k { font-family: "Archivo", sans-serif; font-weight: 800; font-size: clamp(24px, 7vw, 34px); line-height: 1; }
+      .wheel-hub .t { font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.9; margin-top: 3px; }
+      .key-btn {
+        position: absolute; z-index: 2; width: 44px; height: 44px; margin: -22px 0 0 -22px;
+        border-radius: 50%; border: 2px solid transparent;
+        background: rgba(244, 241, 236, 0.10); color: var(--wheel-ink);
+        font-family: "Archivo", sans-serif; font-weight: 700; font-size: 15px; cursor: pointer;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .key-btn:hover { background: rgba(244, 241, 236, 0.22); }
+      .key-btn[aria-pressed="true"] { background: var(--accent); border-color: #fff3; color: #fff; }
+      .chord-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 16px; }
+      .chord {
+        background: var(--surface-2); border-radius: 8px; padding: 8px 6px; min-width: 62px; flex: 1 1 62px; max-width: 96px;
+      }
+      .chord .n { font-family: "IBM Plex Mono", monospace; font-size: 11px; color: var(--accent-dark); font-weight: 600; letter-spacing: 0.08em; }
+      .chord .c { font-family: "Archivo", sans-serif; font-weight: 700; font-size: 17px; }
+      .wheel-foot { font-size: 13px; color: var(--ink-soft); margin-top: 14px; }
+
+      /* ---------- Steps ---------- */
+      .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 8px 0 44px; }
+      .step { background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--radius); padding: 18px; }
+      .step .num {
+        font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 13px; color: var(--accent-dark);
+        display: block; margin-bottom: 8px;
+      }
+      .step h3 { font-size: 16px; margin-bottom: 6px; }
+      .step p { margin: 0; font-size: 14.5px; color: var(--ink-soft); }
+
+      /* ---------- Form ---------- */
+      .form-card {
+        background: var(--surface); border: 1.5px solid var(--line); border-radius: 20px;
+        box-shadow: var(--shadow); padding: 30px 28px;
+      }
+      .form-card > h2 { font-size: 26px; font-weight: 800; }
+      .form-card > p.intro { color: var(--ink-soft); margin: 8px 0 0; max-width: 44em; }
+      form { margin-top: 8px; }
+      fieldset { border: 0; margin: 0; padding: 0; }
+      .fgroup { margin-top: 28px; }
+      .fgroup > legend, .fgroup > .glabel {
+        font-family: "Archivo", sans-serif; font-weight: 700; font-size: 15px;
+        display: block; margin-bottom: 12px; padding: 0;
+      }
+      .fgroup > legend .req, .fgroup > .glabel .req { color: var(--accent-dark); }
+      .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+      .grid3 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; }
+      label.flabel { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 6px; }
+      label.flabel .opt { color: var(--ink-soft); font-weight: 400; }
+      input[type="text"], input[type="email"], input[type="number"], select, textarea {
+        width: 100%; font: inherit; font-size: 16px; color: var(--ink);
+        background: var(--bg); border: 1.5px solid var(--line); border-radius: 10px;
+        padding: 10px 12px; min-height: 46px;
+      }
+      textarea { min-height: 84px; resize: vertical; }
+      input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+      .field-error { color: var(--bad); font-size: 13.5px; margin-top: 6px; display: none; }
+      .field-error.show { display: block; }
+      input.invalid, select.invalid, textarea.invalid { border-color: var(--bad); }
+
+      /* quantity stepper */
+      .qty-row { display: flex; align-items: stretch; gap: 12px; flex-wrap: wrap; }
+      .stepper { display: flex; align-items: stretch; }
+      .stepper button {
+        width: 48px; min-height: 48px; font-size: 22px; font-weight: 700; cursor: pointer;
+        background: var(--surface-2); border: 1.5px solid var(--line); color: var(--ink);
+      }
+      .stepper button:first-child { border-radius: 10px 0 0 10px; }
+      .stepper button:last-child { border-radius: 0 10px 10px 0; }
+      .stepper input { width: 76px; text-align: center; border-radius: 0; border-left: 0; border-right: 0; font-weight: 700; font-size: 18px; }
+      .bulk-hint { font-size: 14px; color: var(--ink-soft); align-self: center; }
+      .bulk-hint strong { color: var(--good); }
+
+      /* color swatches */
+      .swatches { display: flex; flex-wrap: wrap; gap: 10px; }
+      .swatch {
+        display: inline-flex; align-items: center; gap: 9px; cursor: pointer;
+        border: 1.5px solid var(--line); background: var(--bg); border-radius: 999px;
+        padding: 7px 14px 7px 8px; min-height: 44px; font-size: 14.5px; font-weight: 600; color: var(--ink);
+      }
+      .swatch .dot { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid rgba(0,0,0,0.18); flex: none; }
+      .swatch[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1.5px var(--accent); }
+      .custom-color { margin-top: 12px; max-width: 340px; }
+      .picker-block { margin-bottom: 24px; }
+      .picker-block:last-child { margin-bottom: 0; }
+      .picker-label { display: block; font-size: 14.5px; font-weight: 700; margin-bottom: 10px; }
+      .picker-label .hint { font-weight: 400; color: var(--ink-soft); }
+
+      /* logo customization */
+      .logo-box { border: 1.5px dashed var(--line); border-radius: var(--radius); padding: 18px; background: var(--bg); }
+      .logo-toggle { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; min-height: 44px; }
+      .logo-toggle input { width: 22px; height: 22px; margin: 2px 0 0; flex: none; accent-color: var(--accent); cursor: pointer; }
+      .logo-toggle .lt-title { font-weight: 700; font-family: "Archivo", sans-serif; font-size: 15.5px; }
+      .logo-toggle .lt-sub { color: var(--ink-soft); font-size: 14px; }
+      .logo-fields { margin-top: 16px; }
+      .logo-email-note { margin: 14px 0 0; font-size: 14px; background: var(--accent-soft); border-radius: 8px; padding: 10px 12px; }
+
+      /* summary */
+      .summary {
+        margin-top: 30px; background: var(--surface-2); border-radius: var(--radius); padding: 18px 20px;
+      }
+      .summary h3 { font-size: 15px; margin-bottom: 10px; }
+      .sum-line { display: flex; justify-content: space-between; gap: 16px; font-size: 15px; padding: 3px 0; }
+      .sum-line.total { border-top: 1.5px solid var(--line); margin-top: 8px; padding-top: 10px; font-weight: 700; font-size: 17px; }
+      .sum-line .muted { color: var(--ink-soft); }
+      .save-badge {
+        display: none; margin-top: 10px; background: var(--good-soft); color: var(--good);
+        font-weight: 700; font-size: 14px; border-radius: 8px; padding: 8px 12px;
+      }
+      .save-badge.show { display: block; }
+
+      .submit-row { margin-top: 24px; }
+      .submit-row .btn { width: 100%; font-size: 17px; min-height: 54px; }
+      .submit-note { font-size: 13.5px; color: var(--ink-soft); text-align: center; margin-top: 12px; }
+      .form-error {
+        display: none; margin-top: 16px; background: #fdecea; color: var(--bad);
+        border-radius: 10px; padding: 12px 14px; font-size: 14.5px; font-weight: 600;
+      }
+      @media (prefers-color-scheme: dark) { .form-error { background: #3a1d1a; } }
+      .form-error.show { display: block; }
+
+      /* success panel */
+      .success {
+        display: none; margin-top: 30px; border: 2px solid var(--good); border-radius: var(--radius); padding: 22px;
+        background: var(--good-soft);
+      }
+      .success.show { display: block; }
+      .success.warn { border-color: var(--accent); background: var(--accent-soft); }
+      .success h3 { font-size: 20px; margin-bottom: 8px; }
+      .success p { margin: 0 0 10px; }
+      .success pre {
+        white-space: pre-wrap; word-break: break-word; background: var(--surface);
+        border: 1.5px solid var(--line); border-radius: 10px; padding: 14px;
+        font-family: "IBM Plex Mono", monospace; font-size: 13.5px; line-height: 1.6; margin: 12px 0;
+      }
+      .success .row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+      /* ---------- FAQ / footer ---------- */
+      .faq { margin-top: 48px; }
+      .faq h2 { font-size: 22px; margin-bottom: 14px; }
+      .faq details { background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--radius); margin-bottom: 10px; }
+      .faq summary { cursor: pointer; font-weight: 700; font-family: "Archivo", sans-serif; padding: 14px 18px; min-height: 48px; }
+      .faq details p { margin: 0; padding: 0 18px 16px; color: var(--ink-soft); font-size: 15px; }
+      footer { margin-top: 44px; text-align: center; color: var(--ink-soft); font-size: 14px; }
+      footer .brand { font-family: "Archivo", sans-serif; font-weight: 800; color: var(--ink); font-size: 16px; }
+
+      @media (max-width: 820px) {
+        .hero { grid-template-columns: 1fr; padding-top: 32px; gap: 28px; }
+        .steps { grid-template-columns: 1fr; }
+        .grid2, .grid3 { grid-template-columns: 1fr; }
+        .form-card { padding: 24px 18px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+
+      <!-- ================= HERO ================= -->
+      <section class="hero">
+        <div>
+          <p class="brandline">JelliPrints · Loveland, Colorado</p>
+          <h1>The Nashville Numbers <span class="hl">Wheel</span></h1>
+          <p class="lede">
+            A spinning chord wheel for worship teams and gigging musicians. Pick a key, spin the wheel,
+            and every chord in the key lines up by its Nashville number — 1, 2m, 3m, 4, 5, 6m.
+            Designed, 3D-printed, and assembled by hand, one at a time.
+          </p>
+          <div class="price-row">
+            <div class="price-chip">
+              <div class="amt">$10 <small>/ wheel</small></div>
+              <div class="lbl">Single wheels, printed &amp; assembled</div>
+            </div>
+            <div class="price-chip hot">
+              <div class="amt">$8 <small>/ wheel</small></div>
+              <div class="lbl">Bulk pricing on orders of 5 or more</div>
+            </div>
+          </div>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="#order">Order yours</a>
+            <span class="ship-note">Shipping is additional — calculated at cost through Pirate Ship, so you pay the real rate, never a markup.</span>
+          </div>
+        </div>
+
+        <div class="wheel-card" aria-label="Try the wheel">
+          <h2>Try it — pick a key</h2>
+          <p class="sub">This is exactly how the printed wheel works.</p>
+          <div class="wheel-stage" id="wheelStage">
+            <div class="wheel-disc"></div>
+            <div class="wheel-hub"><span class="k" id="hubKey">G</span><span class="t">Key of</span></div>
+          </div>
+          <div class="chord-row" id="chordRow" aria-live="polite"></div>
+          <p class="wheel-foot">Numbers across the top, chords for the key below. Transposing is just a spin.</p>
+        </div>
+      </section>
+
+      <!-- ================= STEPS ================= -->
+      <section class="steps" aria-label="How ordering works">
+        <div class="step">
+          <span class="num">STEP 1</span>
+          <h3>Place your order</h3>
+          <p>Fill out the form below with your quantity, colors, and shipping address. Your order is sent straight to Josh the moment you submit — no email app needed.</p>
+        </div>
+        <div class="step">
+          <span class="num">STEP 2</span>
+          <h3>Get your total</h3>
+          <p>You'll get a reply at your email with the exact shipping cost added and a Venmo link for payment. No payment is taken on this page.</p>
+        </div>
+        <div class="step">
+          <span class="num">STEP 3</span>
+          <h3>Printed &amp; shipped</h3>
+          <p>Each wheel takes about 2 hours on the printer. Orders are printed in the order they're paid, then shipped with tracking.</p>
+        </div>
+      </section>
+
+      <!-- ================= FORM ================= -->
+      <section class="form-card" id="order">
+        <h2>Order form</h2>
+        <p class="intro">
+          Orders go to <strong>jelliprint@gmail.com</strong>. Bulk orders (5+) are perfect for worship teams —
+          pick a full team colorway (body, numbers, and arrow), and you can even put your church's logo on the dial.
+        </p>
+
+        <form id="orderForm" novalidate>
+          <!-- Contact -->
+          <fieldset class="fgroup">
+            <legend>Your info <span class="req">*</span></legend>
+            <div class="grid2">
+              <div>
+                <label class="flabel" for="fName">Full name</label>
+                <input type="text" id="fName" name="name" autocomplete="name" required />
+                <p class="field-error" id="err-name">Please enter your name.</p>
+              </div>
+              <div>
+                <label class="flabel" for="fEmail">Email address</label>
+                <input type="email" id="fEmail" name="email" autocomplete="email" required />
+                <p class="field-error" id="err-email">Please enter a valid email address — your total and payment link are sent there.</p>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Quantity -->
+          <fieldset class="fgroup">
+            <legend>How many wheels? <span class="req">*</span></legend>
+            <div class="qty-row">
+              <div class="stepper">
+                <button type="button" id="qtyMinus" aria-label="Decrease quantity">−</button>
+                <input type="number" id="fQty" name="quantity" value="1" min="1" max="500" inputmode="numeric" aria-label="Quantity" />
+                <button type="button" id="qtyPlus" aria-label="Increase quantity">+</button>
+              </div>
+              <p class="bulk-hint" id="bulkHint">Ordering for a team? <strong>5 or more drops the price to $8 each.</strong></p>
+            </div>
+            <p class="field-error" id="err-qty">Please enter a quantity of at least 1.</p>
+          </fieldset>
+
+          <!-- Colors -->
+          <fieldset class="fgroup">
+            <legend>Colors — one for each part <span class="req">*</span></legend>
+            <div class="picker-block">
+              <span class="picker-label">Wheel body</span>
+              <div class="swatches" data-picker="body" role="group" aria-label="Wheel body color"></div>
+              <div class="custom-color" data-custom="body" hidden>
+                <label class="flabel" for="custom-body">Describe the body color</label>
+                <input type="text" id="custom-body" placeholder="e.g. teal, sparkle black, two-tone…" />
+              </div>
+              <p class="field-error" id="err-color-body">Pick a body color — or choose “Custom…” and describe it.</p>
+            </div>
+            <div class="picker-block">
+              <span class="picker-label">Numbers <span class="hint">— the chords printed around the dial</span></span>
+              <div class="swatches" data-picker="numbers" role="group" aria-label="Numbers color"></div>
+              <div class="custom-color" data-custom="numbers" hidden>
+                <label class="flabel" for="custom-numbers">Describe the numbers color</label>
+                <input type="text" id="custom-numbers" placeholder="e.g. teal, sparkle black, two-tone…" />
+              </div>
+              <p class="field-error" id="err-color-numbers">Pick a numbers color — or choose “Custom…” and describe it.</p>
+            </div>
+            <div class="picker-block">
+              <span class="picker-label">Arrow / pointer</span>
+              <div class="swatches" data-picker="arrow" role="group" aria-label="Arrow color"></div>
+              <div class="custom-color" data-custom="arrow" hidden>
+                <label class="flabel" for="custom-arrow">Describe the arrow color</label>
+                <input type="text" id="custom-arrow" placeholder="e.g. teal, sparkle black, two-tone…" />
+              </div>
+              <p class="field-error" id="err-color-arrow">Pick an arrow color — or choose “Custom…” and describe it.</p>
+            </div>
+            <p style="font-size:14px; color:var(--ink-soft); margin:14px 0 0;">Almost any filament color is possible — if yours isn't listed, pick “Custom…” on that part and describe it.</p>
+          </fieldset>
+
+          <!-- Logo -->
+          <fieldset class="fgroup">
+            <legend>Custom logo <span style="font-weight:400; color:var(--ink-soft);">(optional)</span></legend>
+            <div class="logo-box">
+              <p style="margin:0 0 14px; font-size:14.5px;">Every wheel ships with the standard <strong>“Nashville Numbers System”</strong> wording on the dial — unless you arrange your own logo with the option below.</p>
+              <label class="logo-toggle" for="fLogo">
+                <input type="checkbox" id="fLogo" />
+                <span>
+                  <span class="lt-title">Put our logo on the dial</span><br />
+                  <span class="lt-sub">Your logo replaces the “Nashville Numbers System” text on the wheel face. One-time setup fee for this order size: <strong id="logoFeeText">+$15</strong>.</span>
+                </span>
+              </label>
+              <div class="logo-fields" id="logoFields">
+                <div>
+                  <label class="flabel" for="fLogoDesc">Describe your logo, or paste a link to it</label>
+                  <input type="text" id="fLogoDesc" placeholder="e.g. Grace Church wordmark — link: https://…" />
+                  <p class="field-error" id="err-logo">Please describe your logo or paste a link to it.</p>
+                </div>
+                <div style="margin-top:14px;">
+                  <label class="flabel" for="fLogoNotes">Logo notes <span class="opt">(optional — placement, colors, size…)</span></label>
+                  <textarea id="fLogoNotes" placeholder="e.g. White version of the logo, centered under the hub…"></textarea>
+                </div>
+                <p class="logo-email-note"><strong>One extra step:</strong> after you submit this order, email the logo file itself (PNG, SVG, or a vector file if you have one) to <strong>jelliprint@gmail.com</strong> — this form can't take file attachments, and the file is what's needed to set up your dial.</p>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Shipping -->
+          <fieldset class="fgroup">
+            <legend>Shipping address <span class="req">*</span></legend>
+            <div>
+              <label class="flabel" for="fStreet">Street address</label>
+              <input type="text" id="fStreet" name="street" autocomplete="street-address" required />
+              <p class="field-error" id="err-street">Please enter your street address.</p>
+            </div>
+            <div class="grid3" style="margin-top:14px;">
+              <div>
+                <label class="flabel" for="fCity">City</label>
+                <input type="text" id="fCity" name="city" autocomplete="address-level2" required />
+                <p class="field-error" id="err-city">Please enter your city.</p>
+              </div>
+              <div>
+                <label class="flabel" for="fState">State / Province</label>
+                <input type="text" id="fState" name="state" autocomplete="address-level1" required />
+                <p class="field-error" id="err-state">Please enter your state.</p>
+              </div>
+              <div>
+                <label class="flabel" for="fZip">ZIP / Postal code</label>
+                <input type="text" id="fZip" name="zip" autocomplete="postal-code" required />
+                <p class="field-error" id="err-zip">Please enter your ZIP or postal code.</p>
+              </div>
+            </div>
+            <div style="margin-top:14px; max-width:340px;">
+              <label class="flabel" for="fCountry">Country</label>
+              <select id="fCountry" name="country">
+                <option value="USA" selected>United States</option>
+                <option value="Canada">Canada</option>
+                <option value="Other">Other — ask in the notes</option>
+              </select>
+            </div>
+          </fieldset>
+
+          <!-- Notes -->
+          <div class="fgroup">
+            <label class="flabel" for="fNotes">Anything else? <span class="opt">(optional — church or team name, deadline, mixed colors on bulk orders…)</span></label>
+            <textarea id="fNotes" name="notes" placeholder="e.g. These are for our worship team at Grace Church — all orange if you can!"></textarea>
+          </div>
+
+          <!-- Summary -->
+          <div class="summary" aria-live="polite">
+            <h3>Order summary</h3>
+            <div class="sum-line"><span id="sumDesc">1 wheel × $10.00</span><span class="mono" id="sumSubtotal">$10.00</span></div>
+            <div class="sum-line" id="sumLogoLine" hidden><span id="sumLogoDesc">Logo setup fee</span><span class="mono" id="sumLogoAmt">$15.00</span></div>
+            <div class="sum-line"><span class="muted">Shipping</span><span class="muted">added at cost — quoted in your reply email</span></div>
+            <div class="sum-line total"><span>Total before shipping</span><span class="mono" id="sumTotal">$10.00</span></div>
+            <div class="save-badge" id="saveBadge"></div>
+          </div>
+
+          <div class="form-error" id="formError">Please fix the highlighted fields above, then submit again.</div>
+
+          <div class="submit-row">
+            <button type="submit" class="btn btn-primary" id="submitBtn">Send my order →</button>
+            <p class="submit-note">
+              Your order goes straight to jelliprint@gmail.com the moment you tap submit — no email app needed.
+              Payment is by Venmo once you get your total with shipping.
+            </p>
+          </div>
+        </form>
+
+        <!-- Success -->
+        <div class="success" id="successPanel" tabindex="-1">
+          <h3 id="successTitle">Order sent!</h3>
+          <p id="successMsg">
+            Your order just went straight to <strong>jelliprint@gmail.com</strong> — here's exactly what was sent:
+          </p>
+          <pre id="orderText"></pre>
+          <div class="row">
+            <a class="btn btn-primary" id="mailtoAgain" href="#" hidden>Email it myself instead</a>
+            <button type="button" class="btn btn-ghost" id="copyBtn">Copy order details</button>
+          </div>
+          <p style="margin-top:14px; font-size:14px;">
+            What happens next: you'll get a reply with your exact shipping cost and a Venmo payment link.
+            Wheels are printed in the order payment is received.
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= FAQ ================= -->
+      <section class="faq">
+        <h2>Good to know</h2>
+        <details>
+          <summary>How much is shipping?</summary>
+          <p>Shipping is charged at the actual cost — orders are shipped through Pirate Ship, which gets discounted carrier rates, so it's usually less than walking into the post office. Your reply email will include the exact shipping amount before you pay anything.</p>
+        </details>
+        <details>
+          <summary>How does bulk pricing work?</summary>
+          <p>Single wheels are $10 each. Order 5 or more and every wheel drops to $8 — the form applies it automatically. It's made for worship teams: one colorway for the whole team, one box, one shipment.</p>
+        </details>
+        <details>
+          <summary>How long until my wheels ship?</summary>
+          <p>Each wheel takes about 2 hours to print, plus assembly. Singles usually go out within a few days; a 40–50 wheel team order takes longer and is printed in batches. If you have a deadline, put it in the notes and you'll get an honest estimate with your total.</p>
+        </details>
+        <details>
+          <summary>Do you ship to Canada or internationally?</summary>
+          <p>Yes — pick your country in the form. International shipping is still charged at cost through Pirate Ship; your reply email will quote it before you pay.</p>
+        </details>
+        <details>
+          <summary>Can I just get the print file instead?</summary>
+          <p>Yes — the file is available on Cults3D under JelliPrints for personal use. If you'd rather not print it yourself, that's what this form is for. Commercial use and bulk printing for resale need a license — just ask in the notes.</p>
+        </details>
+        <details>
+          <summary>Can we put our church or team logo on the wheels?</summary>
+          <p>Yes — your logo replaces the “Nashville Number System” text on the dial. There's a one-time setup fee: $15 for orders under 5 wheels, and $50 for bulk orders (5 or more). Tick the logo option in the form, describe the logo or paste a link, then email the logo file to jelliprint@gmail.com after you submit so it can be set up. Without the logo option, every wheel ships with the standard “Nashville Numbers System” wording.</p>
+        </details>
+        <details>
+          <summary>How do I pay?</summary>
+          <p>Venmo. Nothing is charged on this page — you pay after you receive your total (wheels + exact shipping) by email, and printing starts once payment lands.</p>
+        </details>
+      </section>
+
+      <footer>
+        <p class="brand">JelliPrints</p>
+        <p>Designed &amp; printed in Loveland, Colorado · Orders: jelliprint@gmail.com</p>
+      </footer>
+    </main>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ============ Wheel demo ============ */
+        var SHARP = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+        var FLAT  = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
+        // Circle of fifths, clockwise from top
+        var KEYS = [
+          { name: "C",  root: 0,  flats: false },
+          { name: "G",  root: 7,  flats: false },
+          { name: "D",  root: 2,  flats: false },
+          { name: "A",  root: 9,  flats: false },
+          { name: "E",  root: 4,  flats: false },
+          { name: "B",  root: 11, flats: false },
+          { name: "F#", root: 6,  flats: false },
+          { name: "Db", root: 1,  flats: true },
+          { name: "Ab", root: 8,  flats: true },
+          { name: "Eb", root: 3,  flats: true },
+          { name: "Bb", root: 10, flats: true },
+          { name: "F",  root: 5,  flats: true }
+        ];
+        var INTERVALS = [0, 2, 4, 5, 7, 9, 11];
+        var NUMBERS   = ["1", "2", "3", "4", "5", "6", "7"];
+        var QUALITY   = ["", "m", "m", "", "", "m", "°"];
+
+        var stage = document.getElementById("wheelStage");
+        var hubKey = document.getElementById("hubKey");
+        var chordRow = document.getElementById("chordRow");
+        var keyBtns = [];
+
+        KEYS.forEach(function (key, i) {
+          var angle = (i / KEYS.length) * Math.PI * 2 - Math.PI / 2;
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "key-btn";
+          btn.textContent = key.name;
+          btn.setAttribute("aria-label", "Key of " + key.name);
+          btn.setAttribute("aria-pressed", "false");
+          btn.style.left = (50 + 39.5 * Math.cos(angle)) + "%";
+          btn.style.top = (50 + 39.5 * Math.sin(angle)) + "%";
+          btn.addEventListener("click", function () { selectKey(i); });
+          stage.appendChild(btn);
+          keyBtns.push(btn);
+        });
+
+        function selectKey(i) {
+          var key = KEYS[i];
+          var scale = key.flats ? FLAT : SHARP;
+          keyBtns.forEach(function (b, j) { b.setAttribute("aria-pressed", j === i ? "true" : "false"); });
+          hubKey.textContent = key.name;
+          chordRow.innerHTML = "";
+          INTERVALS.forEach(function (step, d) {
+            var note = scale[(key.root + step) % 12];
+            var cell = document.createElement("div");
+            cell.className = "chord";
+            cell.innerHTML = '<div class="n">' + NUMBERS[d] + '</div><div class="c"></div>';
+            cell.querySelector(".c").textContent = note + QUALITY[d];
+            chordRow.appendChild(cell);
+          });
+        }
+        selectKey(1); // G by default
+
+        /* ============ Pricing ============ */
+        var SINGLE = 10, BULK = 8, BULK_MIN = 5;
+        /* Logo setup fee: $15 for orders under 5 wheels, $50 for bulk orders (5+). */
+        var LOGO_FEE_SMALL = 15, LOGO_FEE_BULK = 50;
+        function logoFee(q) {
+          return { amount: q >= BULK_MIN ? LOGO_FEE_BULK : LOGO_FEE_SMALL };
+        }
+        var qtyInput = document.getElementById("fQty");
+        var sumDesc = document.getElementById("sumDesc");
+        var sumSubtotal = document.getElementById("sumSubtotal");
+        var sumTotal = document.getElementById("sumTotal");
+        var saveBadge = document.getElementById("saveBadge");
+        var bulkHint = document.getElementById("bulkHint");
+        var logoCheck = document.getElementById("fLogo");
+        var logoFields = document.getElementById("logoFields");
+        var logoDesc = document.getElementById("fLogoDesc");
+        var logoNotes = document.getElementById("fLogoNotes");
+        var logoFeeText = document.getElementById("logoFeeText");
+        var sumLogoLine = document.getElementById("sumLogoLine");
+        var sumLogoDesc = document.getElementById("sumLogoDesc");
+        var sumLogoAmt = document.getElementById("sumLogoAmt");
+
+        function money(n) { return "$" + n.toFixed(2); }
+        function getQty() {
+          var q = parseInt(qtyInput.value, 10);
+          return isNaN(q) ? 0 : q;
+        }
+        function unitPrice(q) { return q >= BULK_MIN ? BULK : SINGLE; }
+
+        function updateSummary() {
+          var q = Math.max(getQty(), 0);
+          var unit = unitPrice(q);
+          var subtotal = q * unit;
+          var fee = logoFee(q);
+          var total = subtotal + (logoCheck.checked ? (fee.amount || 0) : 0);
+          sumDesc.textContent = q + (q === 1 ? " wheel" : " wheels") + " × " + money(unit) + (q >= BULK_MIN ? " (bulk price)" : "");
+          sumSubtotal.textContent = money(subtotal);
+          logoFeeText.textContent = "+$" + fee.amount;
+          if (logoCheck.checked) {
+            sumLogoLine.hidden = false;
+            sumLogoDesc.textContent = "Logo setup fee" + (q >= BULK_MIN ? " (bulk order)" : "");
+            sumLogoAmt.textContent = money(fee.amount);
+          } else {
+            sumLogoLine.hidden = true;
+          }
+          sumTotal.textContent = money(total);
+          if (q >= BULK_MIN) {
+            var saved = q * (SINGLE - BULK);
+            saveBadge.textContent = "Bulk pricing applied — you're saving " + money(saved) + " vs. the single price.";
+            saveBadge.classList.add("show");
+            bulkHint.innerHTML = "<strong>Bulk price unlocked:</strong> $8 per wheel on this order.";
+          } else {
+            saveBadge.classList.remove("show");
+            var away = BULK_MIN - q;
+            bulkHint.innerHTML = away > 0 && q > 0
+              ? "Add <strong>" + away + " more</strong> to unlock the $8 bulk price."
+              : "Ordering for a team? <strong>5 or more drops the price to $8 each.</strong>";
+          }
+        }
+        document.getElementById("qtyMinus").addEventListener("click", function () {
+          qtyInput.value = Math.max(1, getQty() - 1); updateSummary(); clearErr("qty", qtyInput);
+        });
+        document.getElementById("qtyPlus").addEventListener("click", function () {
+          qtyInput.value = Math.min(500, getQty() + 1); updateSummary(); clearErr("qty", qtyInput);
+        });
+        qtyInput.addEventListener("input", updateSummary);
+        logoCheck.addEventListener("change", function () {
+          if (!logoCheck.checked) { clearErr("logo", logoDesc); }
+          updateSummary();
+        });
+        logoDesc.addEventListener("input", function () {
+          clearErr("logo", logoDesc);
+          if (logoDesc.value.trim() && !logoCheck.checked) {
+            logoCheck.checked = true;
+            updateSummary();
+          }
+        });
+        updateSummary();
+
+        /* ============ Colors (body / numbers / arrow) ============ */
+        var PALETTE = [
+          { name: "Orange", hex: "#e85d1f" },
+          { name: "Black", hex: "#232323" },
+          { name: "White", hex: "#f5f2ec" },
+          { name: "Red", hex: "#c62f2f" },
+          { name: "Blue", hex: "#2456a6" },
+          { name: "Green", hex: "#2e7d46" },
+          { name: "Yellow", hex: "#f2b705" },
+          { name: "Purple", hex: "#6d3fa0" },
+          { name: "Pink", hex: "#e56aa0" },
+          { name: "Custom…", hex: null }
+        ];
+        function makePicker(name, defaultColor) {
+          var wrap = document.querySelector('[data-picker="' + name + '"]');
+          var customWrap = document.querySelector('[data-custom="' + name + '"]');
+          var customInput = customWrap.querySelector("input");
+          var selected = defaultColor;
+          PALETTE.forEach(function (c) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "swatch";
+            b.setAttribute("aria-pressed", c.name === selected ? "true" : "false");
+            var dot = document.createElement("span");
+            dot.className = "dot";
+            if (c.hex) { dot.style.background = c.hex; }
+            else { dot.style.background = "conic-gradient(#e85d1f, #f2b705, #2e7d46, #2456a6, #6d3fa0, #e85d1f)"; }
+            b.appendChild(dot);
+            b.appendChild(document.createTextNode(c.name));
+            b.addEventListener("click", function () {
+              selected = c.name;
+              wrap.querySelectorAll(".swatch").forEach(function (s) { s.setAttribute("aria-pressed", "false"); });
+              b.setAttribute("aria-pressed", "true");
+              customWrap.hidden = c.name !== "Custom…";
+              if (c.name === "Custom…") { customInput.focus(); }
+              clearErr("color-" + name, null);
+            });
+            wrap.appendChild(b);
+          });
+          customInput.addEventListener("input", function () { clearErr("color-" + name, null); });
+          return {
+            get: function () {
+              if (selected === "Custom…") {
+                var v = customInput.value.trim();
+                return v ? "Custom: " + v : "";
+              }
+              return selected;
+            }
+          };
+        }
+        var pickers = {
+          body: makePicker("body", "Orange"),
+          numbers: makePicker("numbers", "White"),
+          arrow: makePicker("arrow", "Black")
+        };
+
+        /* ============ Validation ============ */
+        function setErr(id, input, bad) {
+          var e = document.getElementById("err-" + id);
+          if (e) { e.classList.toggle("show", bad); }
+          if (input) { input.classList.toggle("invalid", bad); }
+          return !bad;
+        }
+        function clearErr(id, input) { setErr(id, input, false); }
+
+        var fields = {
+          name: document.getElementById("fName"),
+          email: document.getElementById("fEmail"),
+          street: document.getElementById("fStreet"),
+          city: document.getElementById("fCity"),
+          state: document.getElementById("fState"),
+          zip: document.getElementById("fZip")
+        };
+        Object.keys(fields).forEach(function (k) {
+          fields[k].addEventListener("input", function () { clearErr(k, fields[k]); });
+        });
+        qtyInput.addEventListener("input", function () { clearErr("qty", qtyInput); });
+
+        function validate() {
+          var ok = true;
+          ok = setErr("name", fields.name, !fields.name.value.trim()) && ok;
+          var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email.value.trim());
+          ok = setErr("email", fields.email, !emailOk) && ok;
+          ok = setErr("qty", qtyInput, getQty() < 1) && ok;
+          ok = setErr("color-body", null, !pickers.body.get()) && ok;
+          ok = setErr("color-numbers", null, !pickers.numbers.get()) && ok;
+          ok = setErr("color-arrow", null, !pickers.arrow.get()) && ok;
+          ok = setErr("logo", logoDesc, logoCheck.checked && !logoDesc.value.trim()) && ok;
+          ok = setErr("street", fields.street, !fields.street.value.trim()) && ok;
+          ok = setErr("city", fields.city, !fields.city.value.trim()) && ok;
+          ok = setErr("state", fields.state, !fields.state.value.trim()) && ok;
+          ok = setErr("zip", fields.zip, !fields.zip.value.trim()) && ok;
+          return ok;
+        }
+
+        /* ============ Submit → sent directly to jelliprint@gmail.com ============ */
+        var form = document.getElementById("orderForm");
+        var formError = document.getElementById("formError");
+        var successPanel = document.getElementById("successPanel");
+        var successTitle = document.getElementById("successTitle");
+        var successMsg = document.getElementById("successMsg");
+        var orderTextEl = document.getElementById("orderText");
+        var mailtoAgain = document.getElementById("mailtoAgain");
+        var submitBtn = document.getElementById("submitBtn");
+        var lastMailto = "";
+
+        form.addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          if (!validate()) {
+            formError.classList.add("show");
+            var firstBad = form.querySelector(".invalid") || document.getElementById("err-color-body");
+            if (firstBad && firstBad.scrollIntoView) { firstBad.scrollIntoView({ block: "center", behavior: "smooth" }); }
+            return;
+          }
+          formError.classList.remove("show");
+
+          var q = getQty();
+          var unit = unitPrice(q);
+          var subtotal = q * unit;
+          var name = fields.name.value.trim();
+          var country = document.getElementById("fCountry").value;
+          var notes = document.getElementById("fNotes").value.trim();
+          var feeInfo = logoFee(q);
+
+          var lines = [
+            "NASHVILLE NUMBERS WHEEL — NEW ORDER",
+            "-----------------------------------",
+            "Name: " + name,
+            "Email: " + fields.email.value.trim(),
+            "",
+            "Quantity: " + q + (q === 1 ? " wheel" : " wheels"),
+            "Wheel body color: " + pickers.body.get(),
+            "Numbers color: " + pickers.numbers.get(),
+            "Arrow color: " + pickers.arrow.get(),
+            "Price: " + money(unit) + " each" + (q >= BULK_MIN ? " (bulk)" : "") + " — subtotal " + money(subtotal),
+            "Shipping: additional, at cost via Pirate Ship",
+            "",
+            "Ship to:",
+            fields.street.value.trim(),
+            fields.city.value.trim() + ", " + fields.state.value.trim() + " " + fields.zip.value.trim(),
+            country
+          ];
+          if (logoCheck.checked) {
+            lines.push("");
+            lines.push("Custom logo: YES");
+            lines.push("Logo setup fee: " + money(feeInfo.amount));
+            lines.push("Logo description / link: " + logoDesc.value.trim());
+            if (logoNotes.value.trim()) { lines.push("Logo notes: " + logoNotes.value.trim()); }
+            lines.push("Total before shipping: " + money(subtotal + (feeInfo.amount || 0)));
+            lines.push("(Buyer will email the logo file to jelliprint@gmail.com.)");
+          }
+          if (notes) { lines.push("", "Notes: " + notes); }
+          lines.push("", "Payment: Venmo — please send my total with shipping.");
+
+          var body = lines.join("\n");
+          var subject = "Wheel Order — " + name + " — " + q + (q === 1 ? " wheel" : " wheels");
+          lastMailto = "mailto:jelliprint@gmail.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+
+          orderTextEl.textContent = body;
+          mailtoAgain.href = lastMailto;
+
+          function showSuccess() {
+            successPanel.classList.add("show");
+            successPanel.scrollIntoView({ block: "center", behavior: "smooth" });
+            successPanel.focus({ preventScroll: true });
+          }
+          function resetBtn() {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Send my order →";
+          }
+
+          /* Send the order straight from this page — no email app involved.
+             FormSubmit relays it to jelliprint@gmail.com; the buyer's email
+             address is set as reply-to so Josh can reply directly. */
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Sending your order…";
+          fetch("https://formsubmit.co/ajax/jelliprint@gmail.com", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify({
+              _subject: subject,
+              _template: "table",
+              _captcha: "false",
+              _replyto: fields.email.value.trim(),
+              "Name": name,
+              "Email": fields.email.value.trim(),
+              "Order details": body
+            })
+          }).then(function (res) {
+            if (!res.ok) { throw new Error("send failed"); }
+            return res.json().catch(function () { return {}; });
+          }).then(function () {
+            successPanel.classList.remove("warn");
+            successTitle.textContent = "Order sent!";
+            successMsg.innerHTML = "Your order just went straight to <strong>jelliprint@gmail.com</strong> — here's exactly what was sent:";
+            mailtoAgain.hidden = true;
+            showSuccess();
+            resetBtn();
+          }).catch(function () {
+            /* Direct send didn't go through — fall back to the buyer's email
+               app or a copy-paste, and say plainly the order isn't sent yet. */
+            successPanel.classList.add("warn");
+            successTitle.textContent = "Almost there — one more step";
+            successMsg.innerHTML = "The direct send didn't go through, so your order hasn't reached Josh yet. Tap the button below to send it from your email app, or copy the details and email them to <strong>jelliprint@gmail.com</strong>.";
+            mailtoAgain.hidden = false;
+            showSuccess();
+            resetBtn();
+          });
+        });
+
+        document.getElementById("copyBtn").addEventListener("click", function () {
+          var btn = this;
+          var text = orderTextEl.textContent;
+          function done() { btn.textContent = "Copied ✓"; setTimeout(function () { btn.textContent = "Copy order details"; }, 2200); }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+          } else { fallback(); }
+          function fallback() {
+            var ta = document.createElement("textarea");
+            ta.value = text; document.body.appendChild(ta); ta.select();
+            try { document.execCommand("copy"); done(); } catch (e) {}
+            document.body.removeChild(ta);
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
