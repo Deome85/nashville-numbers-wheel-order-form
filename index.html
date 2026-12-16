@@ -254,6 +254,32 @@
       @media (prefers-color-scheme: dark) { .form-error { background: #3a1d1a; } }
       .form-error.show { display: block; }
 
+      /* spam-folder reminder */
+      .spam-alert {
+        margin-top: 20px; background: var(--accent-soft); border: 2px solid var(--accent);
+        border-radius: var(--radius); padding: 16px 18px;
+      }
+      .spam-alert h3 { font-size: 17px; margin-bottom: 6px; }
+      .spam-alert p { margin: 0; font-size: 14.5px; }
+      .spam-modal-backdrop {
+        position: fixed; inset: 0; z-index: 50; background: rgba(20, 15, 10, 0.58);
+        display: flex; align-items: center; justify-content: center; padding: 20px;
+        padding-bottom: max(20px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      .spam-modal {
+        background: var(--surface); color: var(--ink); border: 2px solid var(--accent);
+        border-radius: 18px; box-shadow: var(--shadow); max-width: 440px; width: 100%;
+        padding: 26px 24px 22px; text-align: center;
+      }
+      .spam-modal .spam-kicker {
+        font-family: "IBM Plex Mono", monospace; font-size: 12px; letter-spacing: 0.14em;
+        text-transform: uppercase; color: var(--accent-dark); font-weight: 600; margin: 0 0 10px;
+      }
+      .spam-modal h3 { font-size: 24px; font-weight: 800; margin-bottom: 10px; }
+      .spam-modal p { margin: 0 0 12px; color: var(--ink-soft); font-size: 15.5px; }
+      .spam-modal p strong { color: var(--ink); }
+      .spam-modal .btn { width: 100%; margin-top: 8px; }
+
       /* success panel */
       .success {
         display: none; margin-top: 30px; border: 2px solid var(--good); border-radius: var(--radius); padding: 22px;
@@ -341,7 +367,7 @@
         <div class="step">
           <span class="num">STEP 2</span>
           <h3>Get your total</h3>
-          <p>You'll get a reply at your email with the exact shipping cost added and a Venmo link for payment. No payment is taken on this page.</p>
+          <p>You'll get a reply at your email with the exact shipping cost added and a Venmo link for payment. No payment is taken on this page. <strong>Please double-check your spam folder</strong> if that reply does not show up. It happens more often than you'd think.</p>
         </div>
         <div class="step">
           <span class="num">STEP 3</span>
@@ -503,6 +529,11 @@
 
           <div class="form-error" id="formError">Please fix the highlighted fields above, then submit again.</div>
 
+          <div class="spam-alert" role="note">
+            <h3>Before you submit: double-check your spam folder</h3>
+            <p>Your reply with your total and Venmo link will come from <strong>jelliprint@gmail.com</strong>. A few of those emails have landed in spam or junk folders, so if you do not see a reply, please check there first. Marking it &ldquo;Not spam&rdquo; also helps your shipping and tracking email reach you later.</p>
+          </div>
+
           <div class="submit-row">
             <button type="submit" class="btn btn-primary" id="submitBtn">Send my order →</button>
             <p class="submit-note">
@@ -518,6 +549,10 @@
           <p id="successMsg">
             Your order just went straight to <strong>jelliprint@gmail.com</strong> — here's exactly what was sent:
           </p>
+          <div class="spam-alert" style="margin: 0 0 14px;">
+            <h3>Double-check your spam folder</h3>
+            <p>Watch for a reply from <strong>jelliprint@gmail.com</strong> with your total and Venmo link. If it is not in your inbox, please check your spam or junk folder before assuming it never arrived.</p>
+          </div>
           <pre id="orderText"></pre>
           <div class="row">
             <a class="btn btn-primary" id="mailtoAgain" href="#" hidden>Email it myself instead</a>
@@ -527,6 +562,17 @@
             What happens next: you'll get a reply with your exact shipping cost and a Venmo payment link.
             Wheels are printed in the order payment is received.
           </p>
+        </div>
+
+        <!-- Spam-folder popup, shown after a successful order -->
+        <div class="spam-modal-backdrop" id="spamModal" hidden>
+          <div class="spam-modal" role="dialog" aria-modal="true" aria-labelledby="spamModalTitle">
+            <p class="spam-kicker">One quick heads-up</p>
+            <h3 id="spamModalTitle">Double-check your spam folder</h3>
+            <p>Your reply with your total and Venmo link will come from <strong>jelliprint@gmail.com</strong>.</p>
+            <p>A few buyers thought they never got a reply, only to find it sitting in spam. If you do not see it in your inbox, please check your <strong>spam or junk folder</strong>, and mark it &ldquo;Not spam&rdquo; so your tracking email reaches you too.</p>
+            <button type="button" class="btn btn-primary" id="spamModalClose">Got it, I&rsquo;ll check spam</button>
+          </div>
         </div>
       </section>
 
@@ -556,6 +602,10 @@
         <details>
           <summary>Can we put our church or team logo on the wheels?</summary>
           <p>Yes — your logo replaces the “Nashville Number System” text on the dial. There's a one-time setup fee: $15 for orders under 5 wheels, and $50 for bulk orders (5 or more). Tick the logo option in the form, describe the logo or paste a link, then email the logo file to jelliprint@gmail.com after you submit so it can be set up. Without the logo option, every wheel ships with the standard “Nashville Numbers System” wording.</p>
+        </details>
+        <details>
+          <summary>I ordered but never got a reply. What should I do?</summary>
+          <p>First, please double-check your spam or junk folder. Replies come from jelliprint@gmail.com, and a few have landed in spam. If you find it there, mark it &ldquo;Not spam&rdquo; so the shipping and tracking email reaches your inbox too. Still nothing? Email jelliprint@gmail.com and Josh will sort it out.</p>
         </details>
         <details>
           <summary>How do I pay?</summary>
@@ -816,6 +866,24 @@
         var mailtoAgain = document.getElementById("mailtoAgain");
         var submitBtn = document.getElementById("submitBtn");
         var lastMailto = "";
+        var spamModal = document.getElementById("spamModal");
+        var spamModalClose = document.getElementById("spamModalClose");
+
+        function showSpamModal() {
+          spamModal.hidden = false;
+          spamModalClose.focus();
+        }
+        function hideSpamModal() {
+          spamModal.hidden = true;
+          successPanel.focus({ preventScroll: true });
+        }
+        spamModalClose.addEventListener("click", hideSpamModal);
+        spamModal.addEventListener("click", function (ev) {
+          if (ev.target === spamModal) { hideSpamModal(); }
+        });
+        document.addEventListener("keydown", function (ev) {
+          if (ev.key === "Escape" && !spamModal.hidden) { hideSpamModal(); }
+        });
 
         form.addEventListener("submit", function (ev) {
           ev.preventDefault();
@@ -908,6 +976,7 @@
             successMsg.innerHTML = "Your order just went straight to <strong>jelliprint@gmail.com</strong> — here's exactly what was sent:";
             mailtoAgain.hidden = true;
             showSuccess();
+            showSpamModal();
             resetBtn();
           }).catch(function () {
             /* Direct send didn't go through — fall back to the buyer's email
